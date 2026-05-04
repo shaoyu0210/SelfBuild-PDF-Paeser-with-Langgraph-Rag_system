@@ -1,0 +1,209 @@
+<mxfile host="65bd71144e">
+    <diagram id="loaderPipelineV2" name="Loader Pipeline">
+        <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+
+                <!-- Title -->
+                <mxCell id="title" value="PDF Loader Pipeline" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" parent="1">
+                    <mxGeometry x="540" y="20" width="320" height="40" as="geometry"/>
+                </mxCell>
+
+                <!-- Input -->
+                <mxCell id="input" value="Input PDF&#10;(pdf_path, pdf_name, query?)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+                    <mxGeometry x="600" y="80" width="200" height="60" as="geometry"/>
+                </mxCell>
+
+                <!-- Per-page fan-out -->
+                <mxCell id="fanout" value="for each page (asyncio.gather)" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontStyle=2;fontColor=#666666;" vertex="1" parent="1">
+                    <mxGeometry x="600" y="160" width="200" height="20" as="geometry"/>
+                </mxCell>
+
+                <!-- TEXT PIPELINE GROUP -->
+                <mxCell id="textGroup" value="Text Pipeline" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6c8ebf;dashed=1;verticalAlign=top;fontSize=13;fontStyle=1;fontColor=#3a5a85;" vertex="1" parent="1">
+                    <mxGeometry x="100" y="200" width="640" height="380" as="geometry"/>
+                </mxCell>
+
+                <!-- Router -->
+                <mxCell id="router" value="router.is_image_pdf()&#10;(page text length &lt; 50?)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" vertex="1" parent="1">
+                    <mxGeometry x="340" y="240" width="180" height="80" as="geometry"/>
+                </mxCell>
+
+                <!-- OCR branch (true) -->
+                <mxCell id="ocr" value="OCRLoader&#10;pdf2image + pytesseract&#10;(eng + chi_tra)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+                    <mxGeometry x="140" y="370" width="180" height="80" as="geometry"/>
+                </mxCell>
+
+                <!-- Layout branch (false) -->
+                <mxCell id="layout" value="Layout Loader&#10;TablePDFLoader (pdfplumber)&#10;or VerticalTextPDFLoader (pdfminer)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+                    <mxGeometry x="540" y="370" width="200" height="80" as="geometry"/>
+                </mxCell>
+
+                <!-- Layout sub-steps -->
+                <mxCell id="tableSub" value="• detect tables (bbox)&#10;• tables → Markdown&#10;• merge into text flow" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef5fc;strokeColor=#9bb7d4;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+                    <mxGeometry x="380" y="480" width="180" height="70" as="geometry"/>
+                </mxCell>
+
+                <mxCell id="vertSub" value="• cluster blocks by coords&#10;• detect 直書/橫書&#10;• Gemini reorder → MD" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef5fc;strokeColor=#9bb7d4;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+                    <mxGeometry x="580" y="480" width="180" height="70" as="geometry"/>
+                </mxCell>
+
+                <!-- IMAGE PIPELINE GROUP -->
+                <mxCell id="imgGroup" value="Image Pipeline" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;dashed=1;verticalAlign=top;fontSize=13;fontStyle=1;fontColor=#4d7a3a;" vertex="1" parent="1">
+                    <mxGeometry x="800" y="200" width="500" height="380" as="geometry"/>
+                </mxCell>
+
+                <mxCell id="imgLoader" value="IMGLoader&#10;PyMuPDF (fitz)&#10;extract embedded images" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+                    <mxGeometry x="900" y="240" width="200" height="80" as="geometry"/>
+                </mxCell>
+
+                <mxCell id="gcsUpload" value="GCS Upload&#10;async (asyncio.to_thread)&#10;blob.make_public()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+                    <mxGeometry x="900" y="370" width="200" height="80" as="geometry"/>
+                </mxCell>
+
+                <mxCell id="gcsBucket" value="GCS&#10;pdf-parser-dataset/&#10;pdfimage/&#123;pdf_name&#125;/" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="1140" y="380" width="140" height="60" as="geometry"/>
+                </mxCell>
+
+                <!-- Merge into PageData -->
+                <mxCell id="pageData" value="PageData (per page)&#10;{ page, text_data, img_data[], ai_summary[] }" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+                    <mxGeometry x="540" y="630" width="320" height="60" as="geometry"/>
+                </mxCell>
+
+                <!-- Optional LLM enhancement -->
+                <mxCell id="llmGroup" value="LLM Enhancement (optional, only if `query` is given)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9673a6;dashed=1;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#6f4f8c;" vertex="1" parent="1">
+                    <mxGeometry x="380" y="730" width="640" height="180" as="geometry"/>
+                </mxCell>
+
+                <mxCell id="llmWorker" value="LLMWorkers.llm_summary_worker()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+                    <mxGeometry x="540" y="770" width="320" height="40" as="geometry"/>
+                </mxCell>
+
+                <mxCell id="llmStep1" value="① download images as base64&#10;(per page, asyncio.gather)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3ebf7;strokeColor=#b9a6c8;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+                    <mxGeometry x="400" y="830" width="190" height="60" as="geometry"/>
+                </mxCell>
+
+                <mxCell id="llmStep2" value="② Gemini summarises each img&#10;(use page text as context)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3ebf7;strokeColor=#b9a6c8;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+                    <mxGeometry x="605" y="830" width="200" height="60" as="geometry"/>
+                </mxCell>
+
+                <mxCell id="llmStep3" value="③ if &quot;meaningless_icon&quot;:&#10;delete blob from GCS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3ebf7;strokeColor=#b9a6c8;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+                    <mxGeometry x="820" y="830" width="180" height="60" as="geometry"/>
+                </mxCell>
+
+                <!-- Output -->
+                <mxCell id="output" value="PDFParseResult&#10;{ pages: [PageData, ...] }" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+                    <mxGeometry x="600" y="950" width="200" height="60" as="geometry"/>
+                </mxCell>
+
+                <!-- EDGES -->
+                <!-- Input → Router (text) -->
+                <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=classic;" edge="1" parent="1" source="input" target="router">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- Input → IMGLoader (image) -->
+                <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=classic;" edge="1" parent="1" source="input" target="imgLoader">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- Router → OCR (true) -->
+                <mxCell id="e3" value="True" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=classic;fontSize=11;fontStyle=1;" edge="1" parent="1" source="router" target="ocr">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- Router → Layout (false) -->
+                <mxCell id="e4" value="False" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=classic;fontSize=11;fontStyle=1;" edge="1" parent="1" source="router" target="layout">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- Layout → sub-steps -->
+                <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=classic;dashed=1;" edge="1" parent="1" source="layout" target="tableSub">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=classic;dashed=1;" edge="1" parent="1" source="layout" target="vertSub">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- IMGLoader → GCS Upload -->
+                <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=classic;" edge="1" parent="1" source="imgLoader" target="gcsUpload">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- GCS Upload → GCS bucket -->
+                <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=classic;" edge="1" parent="1" source="gcsUpload" target="gcsBucket">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- OCR → PageData -->
+                <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;endArrow=classic;" edge="1" parent="1" source="ocr" target="pageData">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- Layout sub-steps → PageData -->
+                <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=classic;" edge="1" parent="1" source="tableSub" target="pageData">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.6;entryY=0;entryDx=0;entryDy=0;endArrow=classic;" edge="1" parent="1" source="vertSub" target="pageData">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- GCS Upload → PageData -->
+                <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.85;entryY=0;entryDx=0;entryDy=0;endArrow=classic;" edge="1" parent="1" source="gcsUpload" target="pageData">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- PageData → LLMWorker -->
+                <mxCell id="e13" value="if query is not None" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=classic;dashed=1;fontSize=11;" edge="1" parent="1" source="pageData" target="llmWorker">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- LLMWorker → steps -->
+                <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=classic;" edge="1" parent="1" source="llmWorker" target="llmStep1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e15" style="edgeStyle=none;html=1;endArrow=classic;" edge="1" parent="1" source="llmStep1" target="llmStep2">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e16" style="edgeStyle=none;html=1;endArrow=classic;" edge="1" parent="1" source="llmStep2" target="llmStep3">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- LLM steps → Output -->
+                <mxCell id="e17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=classic;" edge="1" parent="1" source="llmStep2" target="output">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- PageData → Output (skip LLM) -->
+                <mxCell id="e18" value="if query is None" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;endArrow=classic;dashed=1;fontSize=11;" edge="1" parent="1" source="pageData" target="output">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- Legend -->
+                <mxCell id="legendBox" value="Legend" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;verticalAlign=top;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+                    <mxGeometry x="60" y="950" width="240" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg1" value="Text path" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+                    <mxGeometry x="80" y="975" width="80" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg2" value="Image / GCS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+                    <mxGeometry x="80" y="1000" width="80" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg3" value="LLM (Gemini)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+                    <mxGeometry x="80" y="1025" width="80" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg4" value="I/O / result" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+                    <mxGeometry x="180" y="975" width="80" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg5" value="Decision" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+                    <mxGeometry x="180" y="1000" width="80" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg6" value="--- = optional / branch" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;" vertex="1" parent="1">
+                    <mxGeometry x="80" y="1045" width="180" height="20" as="geometry"/>
+                </mxCell>
+
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

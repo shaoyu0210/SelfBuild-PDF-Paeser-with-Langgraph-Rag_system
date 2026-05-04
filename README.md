@@ -272,3 +272,12 @@ pdf-rag-system/
 ![Table 4](./Table4.png)
 ![extraction](./table_demo.gif)
 ![result](./result.png)
+
+**Vertical PDF parsing** — `VerticalPDFParser` handles traditional Chinese vertical layouts
+(right-to-left, top-to-bottom). Each screenshot below is a side-by-side view from
+`output_viewer/st_viewer.py`: **left** = the reordered text the parser emits, **right** = the
+original PDF page. Mixed body text + inline images are kept aligned per page.
+
+![vertical demo 1](./vertical_demo_result1.png)
+![vertical demo 2](./vertical_demo_result2.png)
+![vertical demo 3](./vertical_demo_result3.png)
